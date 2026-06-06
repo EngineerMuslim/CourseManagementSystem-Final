@@ -1,0 +1,511 @@
+@inject Microsoft.AspNetCore.Identity.SignInManager<CourseManagementSystem.Models.ApplicationUser> SignInManager
+@inject Microsoft.AspNetCore.Identity.UserManager<CourseManagementSystem.Models.ApplicationUser> UserManager
+
+@{
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    CourseManagementSystem.Models.ApplicationUser? currentAppUser = null;
+    string displayName = "";
+    string displayInitial = "U";
+
+    if (isSignedIn)
+    {
+        currentAppUser = await UserManager.GetUserAsync(User);
+        displayName = currentAppUser?.FullName ?? User.Identity?.Name ?? "";
+        displayInitial = displayName.Length > 0
+            ? displayName.Substring(0, 1).ToUpper()
+            : "U";
+    }
+
+    var currentUser = User?.Identity?.IsAuthenticated ?? false;
+    var userName = currentUser ? User.Identity?.Name : "";
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var nextCulture = currentCulture == "ar" ? "EN" : "AR";
+    var roleDisplay = User.IsInRole("Admin")
+        ? "Admin"
+        : User.IsInRole("Instructor")
+            ? "Instructor"
+            : "Student";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Learnly</title>
+    <meta name="description" content="Learnly - Learn anything, build your future. Thousands of courses from expert instructors." />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+            :root {
+                --primary: #6d28d9;
+                --primary-dark: #5b21b6;
+                --primary-glow: #a78bfa;
+                --secondary: #f59e0b;
+                --bg: #ffffff;
+                --bg-soft: #f8fafc;
+                --text: #1e1b4b;
+                --text-muted: #64748b;
+                --border: #e2e8f0;
+                --gradient-hero: linear-gradient(135deg, #4c1d95 0%, #6d28d9 50%, #a78bfa 100%);
+                --gradient-primary: linear-gradient(135deg, #6d28d9, #a78bfa);
+                --shadow-elegant: 0 10px 30px -10px rgba(109, 40, 217, 0.35);
+                --shadow-card: 0 4px 16px -6px rgba(109, 40, 217, 0.18);
+            }
+
+            /* ===== 🌙 ألوان الـ Dark Mode (المشكلة الثانية) ===== */
+            [data-theme="dark"] {
+                --bg: #0f172a;
+                --bg-soft: #1e293b;
+                --text: #f8fafc;
+                --text-muted: #94a3b8;
+                --border: #334155;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                margin: 0;
+                -webkit-font-smoothing: antialiased;
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                transition: background-color 0.3s ease, color 0.3s ease;
+            }
+
+            a {
+                text-decoration: none;
+                color: inherit;
+            }
+
+            /* ===== Header ===== */
+            .site-header {
+                position: sticky;
+                top: 0;
+                z-index: 1030;
+                background: rgba(255, 255, 255, 0.92);
+                backdrop-filter: blur(12px);
+                border-bottom: 1px solid var(--border);
+                transition: background 0.3s ease;
+            }
+
+            /* ضبط خلفية الهيدر والـ inputs في الدارك مود */
+            [data-theme="dark"] .site-header {
+                background: rgba(15, 23, 42, 0.92);
+            }
+
+            [data-theme="dark"] .search-box input {
+                background: var(--bg-soft);
+                color: var(--text);
+            }
+
+            [data-theme="dark"] .dropdown-menu {
+                background-color: var(--bg-soft) !important;
+                border: 1px solid var(--border) !important;
+            }
+
+            [data-theme="dark"] .dropdown-item {
+                color: var(--text) !important;
+            }
+
+                [data-theme="dark"] .dropdown-item:hover {
+                    background-color: var(--border) !important;
+                }
+
+            .navbar-brand-learnly {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-weight: 800;
+                font-size: 1.25rem;
+                color: var(--text);
+            }
+
+            .brand-logo {
+                display: grid;
+                place-items: center;
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: var(--gradient-primary);
+                color: #fff;
+                box-shadow: var(--shadow-elegant);
+            }
+
+            .nav-link-learnly {
+                padding: 0.5rem 0.85rem;
+                border-radius: 8px;
+                font-size: 0.92rem;
+                font-weight: 500;
+                color: var(--text-muted);
+                transition: all .15s ease;
+            }
+
+                .nav-link-learnly:hover {
+                    color: var(--primary);
+                    background: var(--bg-soft);
+                }
+
+                .nav-link-learnly.active {
+                    color: var(--primary);
+                }
+
+            .search-box {
+                position: relative;
+                max-width: 420px;
+                width: 100%;
+            }
+
+                .search-box .bi {
+                    position: absolute;
+                    left: 14px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: var(--text-muted);
+                }
+
+                .search-box input {
+                    width: 100%;
+                    padding: 0.55rem 0.9rem 0.55rem 2.3rem;
+                    border-radius: 10px;
+                    border: 1px solid transparent;
+                    background: var(--bg-soft);
+                    font-size: 0.9rem;
+                    transition: all .15s;
+                }
+
+                    .search-box input:focus {
+                        outline: none;
+                        background: var(--bg);
+                        border-color: var(--primary-glow);
+                        box-shadow: 0 0 0 3px rgba(167, 139, 250, .25);
+                    }
+
+            .icon-btn {
+                display: inline-grid;
+                place-items: center;
+                width: 40px;
+                height: 40px;
+                border-radius: 10px;
+                color: var(--text-muted);
+                transition: all .15s;
+                background: transparent;
+                border: none;
+            }
+
+                .icon-btn:hover {
+                    background: var(--bg-soft);
+                    color: var(--primary);
+                }
+
+            .btn-primary-learnly {
+                background: var(--gradient-primary);
+                color: #fff;
+                border: none;
+                padding: 0.5rem 1.1rem;
+                border-radius: 10px;
+                font-weight: 600;
+                font-size: 0.9rem;
+                box-shadow: var(--shadow-elegant);
+                transition: transform .15s, opacity .15s;
+            }
+
+                .btn-primary-learnly:hover {
+                    opacity: .92;
+                    transform: translateY(-1px);
+                    color: #fff;
+                }
+
+            .btn-outline-learnly {
+                border: 1px solid var(--border);
+                color: var(--text);
+                background: var(--bg);
+                padding: 0.5rem 1.1rem;
+                border-radius: 10px;
+                font-weight: 600;
+                font-size: 0.9rem;
+            }
+
+                .btn-outline-learnly:hover {
+                    border-color: var(--primary);
+                    color: var(--primary);
+                }
+
+            .avatar {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                background: var(--gradient-primary);
+                color: #fff;
+                display: grid;
+                place-items: center;
+                font-weight: 700;
+                font-size: 0.9rem;
+            }
+
+            /* ===== Footer ===== */
+            .site-footer {
+                background: var(--bg-soft);
+                border-top: 1px solid var(--border);
+                padding: 3rem 0 1.5rem;
+                margin-top: auto;
+            }
+
+            .footer-title {
+                font-size: 0.9rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+                color: var(--text);
+            }
+
+            .footer-link {
+                display: block;
+                font-size: 0.88rem;
+                color: var(--text-muted);
+                padding: 0.3rem 0;
+            }
+
+                .footer-link:hover {
+                    color: var(--primary);
+                }
+
+            .social-icon {
+                display: inline-grid;
+                place-items: center;
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+                color: var(--text-muted);
+                background: var(--bg);
+                border: 1px solid var(--border);
+                margin-right: 8px;
+            }
+
+                .social-icon:hover {
+                    color: var(--primary);
+                    border-color: var(--primary);
+                }
+
+            main {
+                flex: 1;
+            }
+
+            /* Toast / Alerts */
+            .alert-floating {
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                z-index: 1050;
+                min-width: 280px;
+            }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand-learnly" asp-controller="Home" asp-action="Index">
+                    <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span>Learnly</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false">
+                    <i class="bi bi-list fs-3"></i>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-3 mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link-learnly" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link-learnly" asp-controller="Course" asp-action="Index">Courses</a></li>
+                        <li class="nav-item"><a class="nav-link-learnly" asp-controller="Category" asp-action="Index">Categories</a></li>
+                        @if (currentUser)
+                        {
+                            <li class="nav-item"><a class="nav-link-learnly" asp-controller="Enrollment" asp-action="MyCourses">My Learning</a></li>
+                        }
+                    </ul>
+
+                    <form class="search-box position-relative" asp-controller="Course" asp-action="Index" method="get">
+                        <i class="bi bi-search"></i>
+                        <input type="search" name="search" value="@ViewBag.Search" placeholder="Search courses, instructors..." />
+                    </form>
+                    <div class="d-flex align-items-center gap-1">
+
+                        <button type="button" class="icon-btn me-1" id="themeToggle" title="Toggle Theme">
+                            <i class="bi bi-moon-stars fs-5" id="themeIcon"></i>
+                        </button>
+
+                        @if (currentUser)
+                        {
+                            <a class="icon-btn" asp-controller="Wishlist" asp-action="MyWishlist" title="Wishlist">
+                                <i class="bi bi-heart fs-5"></i>
+                            </a>
+                            <a class="icon-btn" asp-controller="Enrollment" asp-action="MyCourses" title="My learning">
+                                <i class="bi bi-collection-play fs-5"></i>
+                            </a>
+
+                            <div class="dropdown ms-2">
+                                <button class="border-0 bg-transparent p-0" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar">@(userName?.Substring(0, 1).ToUpper())</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius:12px;">
+                                    <li class="px-3 py-2">
+                                        <div class="fw-semibold">@userName</div>
+                                        <small class="text-muted">Student account</small>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Enrollment" asp-action="MyCourses"><i class="bi bi-collection-play me-2"></i>My Learning</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Wishlist" asp-action="MyWishlist"><i class="bi bi-heart me-2"></i>Wishlist</a></li>
+                                    @if (User.IsInRole("Instructor"))
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Instructor" asp-action="Dashboard"><i class="bi bi-easel me-2"></i>Instructor Dashboard</a></li>
+                                    }
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">
+                                                <i class="bi bi-shield-lock me-2"></i>Admin Panel
+                                            </a>
+                                        </li>
+                                    }
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a class="btn-outline-learnly ms-2" asp-controller="Account" asp-action="Login">Log in</a>
+                            <a class="btn-primary-learnly ms-2" asp-controller="Account" asp-action="Register">Sign up</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show alert-floating shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show alert-floating shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <a class="navbar-brand-learnly mb-3 d-inline-flex" asp-controller="Home" asp-action="Index">
+                        <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+                        <span>Learnly</span>
+                    </a>
+                    <p class="text-muted small mb-3">
+                        Learn new skills from industry experts. Anytime, anywhere.
+                    </p>
+                    <div>
+                        <a href="#" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-github"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="footer-title">Learn</h6>
+                    <a class="footer-link" asp-controller="Course" asp-action="Index">All Courses</a>
+                    <a class="footer-link" asp-controller="Category" asp-action="Index">Categories</a>
+                    <a class="footer-link" asp-controller="Enrollment" asp-action="MyLearning">My Learning</a>
+                    <a class="footer-link" asp-controller="Wishlist" asp-action="Index">Wishlist</a>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6 class="footer-title">Teach</h6>
+                    <a class="footer-link" asp-controller="Instructor" asp-action="Become">Become an Instructor</a>
+                    <a class="footer-link" asp-controller="Instructor" asp-action="Dashboard">Instructor Dashboard</a>
+                    <a class="footer-link" asp-controller="Instructor" asp-action="Guidelines">Guidelines</a>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="footer-title">Company</h6>
+                    <a class="footer-link" asp-controller="Home" asp-action="About">About</a>
+                    <a class="footer-link" asp-controller="Home" asp-action="Contact">Contact</a>
+                    <a class="footer-link" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                    <a class="footer-link" asp-controller="Home" asp-action="Terms">Terms</a>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small">
+                <span>© @DateTime.Now.Year Learnly. All rights reserved.</span>
+                <span>Built for learners and instructors.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        setTimeout(() => {
+        document.querySelectorAll('.alert-floating').forEach(a => {
+        bootstrap.Alert.getOrCreateInstance(a).close();
+        });
+        }, 4500);
+    </script>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        // تطبيق الثيم المحفوظ عند تحميل الصفحة
+        if (currentTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeIcon.classList.replace('bi-moon-stars', 'bi-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+        let theme = 'light';
+        if (document.documentElement.getAttribute('data-theme') !== 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeIcon.classList.replace('bi-moon-stars', 'bi-sun');
+        theme = 'dark';
+        } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeIcon.classList.replace('bi-sun', 'bi-moon-stars');
+        }
+        localStorage.setItem('theme', theme);
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

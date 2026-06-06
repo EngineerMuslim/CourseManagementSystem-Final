@@ -1,0 +1,80 @@
+﻿@model CourseManagementSystem.ViewModels.StudentDashboardVM
+
+@{
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-speedometer2"></i> Student Dashboard
+    </h2>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="label">Enrolled Courses</div>
+                <div class="value text-primary">@Model.TotalCourses</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="label">Completed</div>
+                <div class="value text-success">@Model.CompletedCourses</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="label">Wishlist</div>
+                <div class="value text-danger">@Model.WishlistCount</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="label">Reviews</div>
+                <div class="value text-warning">@Model.ReviewsCount</div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="fw-bold mb-3">Recent Reviews</h3>
+
+    @if (Model.RecentReviews.Any())
+    {
+        @foreach (var review in Model.RecentReviews)
+        {
+            <div class="card-elegant mb-3 p-3">
+                <div class="card-body">
+                    <h5 class="fw-bold">@review.Course?.Title</h5>
+                    <span class="badge bg-warning text-dark">@review.Rate / 5 <i class="bi bi-star-fill"></i></span>
+                    <p class="mt-2 text-muted">@review.Comment</p>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">No reviews yet.</div>
+    }
+</div>
+<div class="card-elegant p-4 mt-4">
+    <h5 class="mb-3">Courses Distribution by Category</h5>
+    <canvas id="categoryChart" style="max-height: 300px;"></canvas>
+</div>
+
+<script>
+    var ctx = document.getElementById('categoryChart').getContext('2d');
+      var myChart = new Chart(ctx, {
+        type: 'bar',
+        data: { ... },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: { beginAtZero: true } // بيضمن إن الرسم البياني يبدأ من الصفر دايماً
+            }
+        }
+    });
+</script>

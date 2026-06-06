@@ -1,0 +1,125 @@
+﻿@model CourseManagementSystem.ViewModels.AdminDashboardVM
+
+@{
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+    ViewData["Title"] = "Admin Dashboard";
+}
+<div class="container-fluid py-4">
+
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-speedometer2"></i>
+        Admin Dashboard
+    </h2>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h6>Total Courses</h6>
+                    <h2 class="fw-bold text-primary">
+                        @Model.TotalCourses
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h6>Total Students</h6>
+                    <h2 class="fw-bold text-success">
+                        @Model.TotalStudents
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h6>Total Instructors</h6>
+                    <h2 class="fw-bold text-warning">
+                        @Model.TotalInstructors
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h6>Total Enrollments</h6>
+                    <h2 class="fw-bold text-danger">
+                        @Model.TotalEnrollments
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="card shadow border-0 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">
+                Courses By Category
+            </h5>
+
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+    <div class="card shadow border-0">
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">
+                Top Courses
+            </h5>
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Category</th>
+                        <th>Enrollments</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var course in Model.TopCourses)
+                    {
+                        <tr>
+                            <td>@course.Title</td>
+                            <td>@course.CategoryName</td>
+                            <td>@course.EnrollmentCount</td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    var ctx = document.getElementById('categoryChart');
+
+    new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryNames)),
+    datasets: [{
+    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryCounts))
+    }]
+    },
+    options: {
+    responsive: true
+    }
+    });
+
+</script>

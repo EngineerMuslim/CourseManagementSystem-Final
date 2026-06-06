@@ -1,0 +1,41 @@
+﻿@model CourseManagementSystem.Models.Category
+
+@{
+    ViewData["Title"] = "Edit Category";
+}
+
+<div class="container py-5">
+    <div class="card shadow border-0 mx-auto" style="max-width:700px;">
+        <div class="card-body p-4">
+
+            <h2 class="mb-4">Edit Category</h2>
+
+            <form asp-action="Edit" method="post">
+
+                <input type="hidden" asp-for="Id" />
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-bold"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label fw-bold"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <button class="btn btn-primary">
+                    Update
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary ms-2">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>

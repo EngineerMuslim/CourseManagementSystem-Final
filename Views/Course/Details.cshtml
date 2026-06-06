@@ -1,0 +1,182 @@
+﻿@model CourseManagementSystem.ViewModels.CourseDetailsVM
+@functions {
+
+    public string GetYoutubeEmbedUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url))
+            return "";
+
+        if (url.Contains("watch?v="))
+        {
+            var videoId = url.Split("watch?v=")[1];
+
+            if (videoId.Contains("&"))
+                videoId = videoId.Split("&")[0];
+
+            return $"https://www.youtube.com/embed/{videoId}";
+        }
+
+        if (url.Contains("youtu.be/"))
+        {
+            var videoId = url.Split("youtu.be/")[1];
+
+            if (videoId.Contains("?"))
+                videoId = videoId.Split("?")[0];
+
+            return $"https://www.youtube.com/embed/{videoId}";
+        }
+
+        return url;
+    }
+}
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="py-5" style="background: var(--gradient-hero); color: #ffffff;">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+
+            <div class="col-lg-8">
+                <span class="badge mb-3 px-3 py-2 text-dark fw-bold rounded-pill" style="background: var(--secondary);">@Model.CategoryName</span>
+                <h1 class="display-5 fw-extrabold mb-3" style="color: #ffffff;">@Model.Title</h1>
+                <p class="lead mb-4" style="max-width: 700px; color: rgba(255, 255, 255, 0.9);">@Model.Description</p>
+
+                <div class="d-flex flex-wrap align-items-center gap-4 text-sm mb-5" style="color: rgba(255, 255, 255, 0.9);">
+                    <div><i class="bi bi-person-circle me-2"></i>Created by <strong>@Model.InstructorName</strong></div>
+                    <div><i class="bi bi-star-fill text-warning me-1"></i>@Model.AverageRating.ToString("0.0") (@Model.ReviewsCount reviews)</div>
+                    <div><i class="bi bi-folder-symlink me-1"></i> @Model.SectionsCount Sections • @Model.LessonsCount Lessons</div>
+                </div>
+
+                <div class="course-curriculum-block mt-5 p-4 rounded-4" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h3 class="fw-bold mb-4" style="color: #ffffff;"><i class="bi bi-journal-bookmark-fill me-2 text-secondary"></i>Course Curriculum</h3>
+
+                    <div class="accordion shadow-sm rounded-3" id="curriculumAccordion">
+                        @{
+                            int sectionIndex = 0;
+                        }
+                        @foreach (var secItem in Model.Sections)
+                        {
+                            sectionIndex++;
+                            <div class="accordion-item border-0 mb-3 shadow-sm rounded-3" style="overflow: hidden;">
+                                <h2 class="accordion-header" id="heading-@secItem.Id">
+                                    <button class="accordion-button @(sectionIndex > 1 ? "collapsed" : "") fw-bold fs-6" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-@secItem.Id" style="color: var(--text); background: var(--bg-soft);">
+                                        <i class="bi bi-folder2-open me-2 text-primary"></i>
+                                        @secItem.Title
+                                        <span class="ms-auto text-muted small fw-normal">(@(secItem.Lessons?.Count ?? 0) Lessons)</span>
+                                    </button>
+                                </h2>
+                                <div id="collapse-@secItem.Id" class="accordion-collapse collapse @(sectionIndex == 1 ? "show" : "")" data-bs-parent="#curriculumAccordion">
+                                    <div class="accordion-body bg-white text-dark">
+                                        <ul class="list-group list-group-flush">
+                                            @if (secItem.Lessons != null && secItem.Lessons.Any())
+                                            {
+                                                @foreach (var lesson in secItem.Lessons)
+                                                {
+                                                    <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3" style="border-bottom: 1px solid var(--border);">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <i class="bi bi-play-circle-fill text-primary fs-5"></i>
+                                                            <span class="fw-medium text-dark">@lesson.Title</span>
+                                                        </div>
+
+                                                        @if (lesson.IsFreePreview)
+                                                        {
+                                                            <button class="btn btn-success btn-sm rounded-pill"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#videoModal-@lesson.Id">
+                                                                <i class="bi bi-play-fill"></i>
+                                                                Preview
+                                                            </button>
+
+                                                            <div class="modal fade"
+                                                                 id="videoModal-@lesson.Id"
+                                                                 tabindex="-1">
+
+                                                                <div class="modal-dialog modal-xl modal-dialog-centered">
+
+                                                                    <div class="modal-content border-0 shadow">
+
+                                                                        <div class="modal-header">
+                                                                            <h5 class="modal-title">
+                                                                                @lesson.Title
+                                                                            </h5>
+
+                                                                            <button type="button"
+                                                                                    class="btn-close"
+                                                                                    data-bs-dismiss="modal">
+                                                                            </button>
+                                                                        </div>
+
+                                                                        <div class="modal-body p-0">
+
+                                                                            <div class="ratio ratio-16x9">
+
+                                                                                <iframe src="@GetYoutubeEmbedUrl(lesson.VideoUrl)"
+                                                                                        allowfullscreen>
+                                                                                </iframe>
+
+                                                                            </div>
+
+                                                                        </div>
+
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted small bg-light px-2.5 py-1 rounded-pill"><i class="bi bi-lock-fill me-1"></i>Locked</span>
+                                                        }
+                                                    </li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li class="list-group-item text-muted small py-3">No lessons added yet.</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-lg p-3 position-sticky" style="background: var(--bg-soft); border: 1px solid var(--border) !important; border-radius: 20px; top: 100px;">
+ 
+
+                    <img src="@Model.ImageUrl"
+                         class="w-100 rounded-3 mb-3"
+                         style="height:200px; object-fit:cover;"
+                         alt="@Model.Title" />
+                         <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fs-2 fw-extrabold" style="color: var(--text);">@Model.Price.ToString("C", new System.Globalization.CultureInfo("en-US"))</span>
+                        </div>
+
+                        <a asp-controller="Enrollment"
+                           asp-action="Enroll"
+                           asp-route-courseId="@Model.Id"
+                           class="btn-primary-learnly w-100 py-2 mb-2 rounded-3 fs-5 text-center d-block text-decoration-none">
+                            Buy Now
+                        </a>
+
+                        <a asp-controller="Wishlist"
+                           asp-action="Add"
+                           asp-route-courseId="@Model.Id" @* لو الميثود في الكنترولر متوقعة id غيريها لـ asp-route-id *@
+                           class="btn-outline-learnly w-100 py-2 rounded-3 mb-3 text-center d-block text-decoration-none">
+                            Add To Wishlist
+                        </a>
+
+                        <small class="d-block text-center" style="color: var(--text-muted);"><i class="bi bi-shield-check me-1"></i> 30-Day Money-Back Guarantee</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
